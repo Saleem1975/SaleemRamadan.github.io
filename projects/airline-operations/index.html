@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>U.S. Airline Operations Intelligence | Saleem Ramadan</title>
+
+  <meta name="description"
+        content="End-to-end U.S. airline operations analytics using Databricks, PySpark, Delta Lake, machine learning, clustering, and Power BI on 7.7M+ 2025 flight operations.">
+
+  <meta property="og:title"
+        content="U.S. Airline Operations Intelligence | Saleem Ramadan">
+  <meta property="og:description"
+        content="End-to-end lakehouse analytics of 7.7M+ U.S. flight operations using Databricks, PySpark, Delta Lake, Spark MLlib, and Power BI.">
+  <meta property="og:image"
+        content="https://saleem1975.github.io/saleemramadan.github.io/projects/airline-operations/01_executive_overview.png">
+  <meta property="og:type" content="website">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #1f2937;
+      background: #f7f9fc;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0b1f4d, #123f7a);
+      color: white;
+      padding: 68px 0 58px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      line-height: 1.08;
+      margin: 0 0 16px;
+    }
+
+    .subtitle {
+      max-width: 900px;
+      font-size: 1.18rem;
+      color: #e7eef9;
+      margin-bottom: 22px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0 26px;
+    }
+
+    .tag {
+      background: #ffffff;
+      color: #123f7a;
+      padding: 6px 11px;
+      border-radius: 18px;
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 11px 18px;
+      border-radius: 7px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      background: #ffffff;
+      color: #123f7a;
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(255,255,255,0.55);
+      color: #ffffff;
+    }
+
+    section {
+      padding: 52px 0;
+    }
+
+    section.white {
+      background: #ffffff;
+    }
+
+    h2 {
+      color: #0b1f4d;
+      font-size: 1.8rem;
+      margin: 0 0 14px;
+    }
+
+    h3 {
+      color: #123f7a;
+      margin-top: 0;
+    }
+
+    .lead {
+      max-width: 920px;
+      font-size: 1.05rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .stat {
+      background: white;
+      border: 1px solid #dde5ef;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 15px rgba(20,45,80,0.05);
+    }
+
+    .stat-value {
+      color: #123f7a;
+      font-size: 1.55rem;
+      font-weight: 800;
+    }
+
+    .stat-label {
+      color: #64748b;
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .architecture {
+      width: 100%;
+      background: white;
+      border: 1px solid #d9e1eb;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 24px;
+      box-shadow: 0 5px 18px rgba(20,45,80,0.06);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+      margin-top: 25px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #dde5ef;
+      border-radius: 10px;
+      padding: 22px;
+      box-shadow: 0 4px 15px rgba(20,45,80,0.05);
+    }
+
+    ul {
+      padding-left: 21px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    .insight {
+      border-left: 4px solid #2166ac;
+      padding-left: 16px;
+      margin: 18px 0;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 26px;
+    }
+
+    .dashboard-card {
+      background: white;
+      border: 1px solid #dde5ef;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(20,45,80,0.05);
+    }
+
+    .dashboard-card img {
+      width: 100%;
+      display: block;
+    }
+
+    .dashboard-caption {
+      padding: 14px 16px;
+      font-weight: 700;
+      color: #123f7a;
+    }
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: white;
+    }
+
+    .results-table th,
+    .results-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    .results-table th {
+      background: #eef3f8;
+      color: #0b1f4d;
+    }
+
+    footer {
+      background: #0b1f4d;
+      color: #dce7f5;
+      padding: 28px 0;
+      text-align: center;
+    }
+
+    footer a {
+      color: white;
+    }
+
+    @media (max-width: 850px) {
+      .stats,
+      .grid-2,
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="container">
+    <div class="eyebrow">2026 PORTFOLIO PROJECT</div>
+
+    <h1>U.S. Airline Operations Intelligence</h1>
+
+    <p class="subtitle">
+      An end-to-end big-data analytics solution transforming 7.7M+ U.S.
+      flight operations into operational intelligence using Databricks,
+      PySpark, Delta Lake, machine learning, clustering, and Power BI.
+    </p>
+
+    <div class="tags">
+      <span class="tag">Databricks</span>
+      <span class="tag">PySpark</span>
+      <span class="tag">Spark SQL</span>
+      <span class="tag">Delta Lake</span>
+      <span class="tag">Spark MLlib</span>
+      <span class="tag">Power BI</span>
+      <span class="tag">Machine Learning</span>
+      <span class="tag">Big Data</span>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-primary"
+         href="https://github.com/Saleem1975/US-Airline-Operations-Intelligence"
+         target="_blank" rel="noopener">
+         View GitHub Repository
+      </a>
+
+      <a class="btn btn-secondary"
+         href="../../index.html">
+         Back to Portfolio
+      </a>
+    </div>
+  </div>
+</header>
+
+
+<section>
+  <div class="container">
+
+    <h2>Project Overview</h2>
+
+    <p class="lead">
+      This project demonstrates an end-to-end analytics workflow for U.S.
+      airline operations. Twelve monthly Bureau of Transportation Statistics
+      flight files were ingested into Databricks, validated and transformed
+      with PySpark, enriched with carrier and airport reference data, modeled
+      through Delta Lake layers, analyzed with Spark MLlib, and delivered
+      through executive Power BI dashboards.
+    </p>
+
+    <div class="stats">
+
+      <div class="stat">
+        <div class="stat-value">7,736,770</div>
+        <div class="stat-label">Canonical Flight Operations</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-value">12</div>
+        <div class="stat-label">Monthly 2025 Source Files</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-value">364</div>
+        <div class="stat-label">Airports Analyzed</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-value">7,133</div>
+        <div class="stat-label">Directional Routes</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<section class="white">
+  <div class="container">
+
+    <h2>Solution Architecture</h2>
+
+    <p>
+      The analytical platform follows a lakehouse workflow from raw BTS data
+      through Bronze, Silver, enriched Silver, Gold analytics, machine-learning
+      outputs, and Power BI reporting.
+    </p>
+
+    <img class="architecture"
+         src="project_architecture.png"
+         alt="U.S. Airline Operations Intelligence architecture">
+
+  </div>
+</section>
+
+
+<section>
+  <div class="container">
+
+    <h2>What I Built</h2>
+
+    <div class="grid-2">
+
+      <div class="card">
+        <h3>Data Engineering & Quality</h3>
+        <ul>
+          <li>Ingested 12 monthly 2025 BTS flight datasets into Databricks.</li>
+          <li>Implemented Bronze, Silver, enriched Silver, and Gold Delta layers.</li>
+          <li>Performed schema, null, range, duplicate, business-rule, and reconciliation checks.</li>
+          <li>Created canonical flight-operation logic and validated carrier and airport reference joins.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Operational Analytics</h3>
+        <ul>
+          <li>Developed network, carrier, airport, route, and delay-cause KPIs.</li>
+          <li>Created annual carrier and airport operational benchmarks.</li>
+          <li>Analyzed monthly network reliability and operational stress patterns.</li>
+          <li>Produced analytics-ready Gold tables for Power BI.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Predictive Modeling</h3>
+        <ul>
+          <li>Built time-based train, validation, and test partitions.</li>
+          <li>Compared Logistic Regression and Gradient-Boosted Trees.</li>
+          <li>Selected the GBT model under an F1-oriented evaluation criterion.</li>
+          <li>Achieved 71.85% recall on the December test population.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Operational Segmentation</h3>
+        <ul>
+          <li>Created 4,288 airport-month analytical profiles.</li>
+          <li>Applied K-Means clustering using standardized operational features.</li>
+          <li>Identified stable, delay-stressed, and cancellation-prone operating states.</li>
+          <li>Evaluated airport operational stability across the year.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<section class="white">
+  <div class="container">
+
+    <h2>Selected Business Insights</h2>
+
+    <div class="insight">
+      <strong>Network reliability:</strong>
+      22.38% of completed arrivals were at least 15 minutes late,
+      while the overall cancellation rate was 1.53%.
+    </div>
+
+    <div class="insight">
+      <strong>Seasonality:</strong>
+      July was the most operationally stressed month across several delay
+      measures, while September showed the strongest overall reliability.
+    </div>
+
+    <div class="insight">
+      <strong>Delay drivers:</strong>
+      Late Aircraft and Carrier delays accounted for approximately 71.85%
+      of attributed delay minutes.
+    </div>
+
+    <div class="insight">
+      <strong>Operational concentration:</strong>
+      DFW and DCA appeared repeatedly among the highest-risk major routes,
+      highlighting airport-level network effects.
+    </div>
+
+  </div>
+</section>
+
+
+<section>
+  <div class="container">
+
+    <h2>Predictive Model Comparison</h2>
+
+    <table class="results-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>ROC AUC</th>
+          <th>PR AUC</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td>Logistic Regression</td>
+          <td>0.6139</td>
+          <td>0.3558</td>
+          <td>34.41%</td>
+          <td>56.04%</td>
+          <td>0.4264</td>
+        </tr>
+
+        <tr>
+          <td><strong>Gradient-Boosted Trees</strong></td>
+          <td><strong>0.6198</strong></td>
+          <td><strong>0.3597</strong></td>
+          <td>32.46%</td>
+          <td><strong>71.85%</strong></td>
+          <td><strong>0.4472</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>
+      The models provide moderate predictive discrimination. GBT was selected
+      because it delivered substantially higher recall and the stronger F1
+      score under the project's operational evaluation criterion.
+    </p>
+
+  </div>
+</section>
+
+
+<section class="white">
+  <div class="container">
+
+    <h2>Power BI Decision-Support Dashboard</h2>
+
+    <p>
+      Four integrated Power BI pages translate the analytical outputs into
+      executive, carrier, airport/network-risk, and advanced-analytics views.
+    </p>
+
+    <div class="dashboard-grid">
+
+      <div class="dashboard-card">
+        <img src="01_executive_overview.png"
+             alt="Executive Overview dashboard">
+        <div class="dashboard-caption">Executive Overview</div>
+      </div>
+
+      <div class="dashboard-card">
+        <img src="02_carrier_intelligence.png"
+             alt="Carrier Intelligence dashboard">
+        <div class="dashboard-caption">Carrier Intelligence</div>
+      </div>
+
+      <div class="dashboard-card">
+        <img src="03_airport_network_risk.png"
+             alt="Airport and Network Risk dashboard">
+        <div class="dashboard-caption">Airport & Network Risk</div>
+      </div>
+
+      <div class="dashboard-card">
+        <img src="04_predictive_advanced_analytics.png"
+             alt="Predictive and Advanced Analytics dashboard">
+        <div class="dashboard-caption">Predictive & Advanced Analytics</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<section>
+  <div class="container">
+
+    <h2>Technology Stack</h2>
+
+    <p class="lead">
+      <strong>Databricks</strong> ·
+      <strong>Apache Spark / PySpark</strong> ·
+      <strong>Spark SQL</strong> ·
+      <strong>Delta Lake</strong> ·
+      <strong>Python</strong> ·
+      <strong>Spark MLlib</strong> ·
+      <strong>Power BI</strong> ·
+      <strong>DAX</strong> ·
+      <strong>Power Query</strong> ·
+      <strong>GitHub</strong>
+    </p>
+
+    <div class="actions" style="margin-top:25px;">
+      <a class="btn btn-primary"
+         style="background:#123f7a;color:white;"
+         href="https://github.com/Saleem1975/US-Airline-Operations-Intelligence"
+         target="_blank" rel="noopener">
+         Explore Full Project on GitHub
+      </a>
+    </div>
+
+  </div>
+</section>
+
+
+<footer>
+  <div class="container">
+    <strong>Saleem Ramadan</strong><br>
+    Data Analyst | Operations & Decision Analytics<br><br>
+    <a href="../../index.html">Return to Portfolio</a>
+  </div>
+</footer>
+
+</body>
+</html>
